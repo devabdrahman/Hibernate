@@ -1,0 +1,422 @@
+Hibernate:
+	
+	-> What is ORM?
+		- ORM stands for Object Relational Mapping.
+		- It is a programming technique.
+		- It lets you interact with Relational DB.
+		- It provides facility to store an object in RDB without writing raw queries.
+		- With the help of mapping ORM saves the data in mapped column in table od linked DB.
+
+	-> What is Hibernate?
+		- Hibernate is a framework.
+		- It is invented by Gavin King in 2001.
+		- It is a ORM(Object Relational Mapping) tool.
+		- It is Open Source & Light weight.
+		- It simplifies interaction between java and DB.
+		- While using Hibernate we dont have to write query manually.
+		- While using Hibernate we dont have to craete DAO classes.
+		- It provides predefined persistance logic.
+		- It is non-invasive(losely coupled), means it wont force programmer to implement or extent any interface or classs.
+		- Internally hibernate works on JDBC.
+		
+	-> Creating Project for hibernate:
+	
+		-> Maven project
+			1. Open IDE.
+			2. File -> New -> Others
+			3. Search for Maven project and select it then click on next.
+			4. Catlog = internal & Filter = QuickStart then click on next.
+			5. Group id = (similar to package) & Artifact id = (similar to project name) & packege = (root package name) then click on finish.
+			6. Find pom.xml it contains all the dependencies.
+			7. Go to https://mvnrepository.com/ and copy dependencies then paste it in pom.xml
+			8. update project to download dependencies in your project.
+		
+		-> Simple Java Project
+			1. Open IDE.
+			2. File -> New -> Others
+			3. Search for Java project and select it then click on next.
+			4. Enter project name and click on finish.
+			5. Download JAR from google.
+			6. Right click on project -> build path -> configure build path -> libraries
+			7. Select classpath and then external JARs.
+			8. Brows JARs and select all and click open.
+			9. Click on apply then apply and close.
+		
+	-> Configuring Hibernate in project
+	
+		i. xml configuration
+			1. Create a xml file at "src/main/java" with name hibernate.cfg.xml (if another name is given then it must be passes as parameter while configration.
+			2. Add DTD
+				i. Go to https://hibernate.org/dtd/
+				ii. Download "hibernate-configuration-3.0.dtd"
+				iii. Copy "<!DOCTYPE hibernate-configuration PUBLIC
+							"-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+							"http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+				iv. Paste in hibernate.cfg.xml
+				
+			3. Create tags hibernate-configuration -> session-factory -> properties
+				- properties:
+					<hibernate-configuration>
+						<session-factory
+							<property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+							<property name="hibernate.connection.url">jdbc:mysql://localhost:3306/DB name</property>
+							<property name="hibernate.connection.username">MySql ID</property>
+							<property name="hibernate.connection.password">MySql Password</property>
+							<property name="hibernate.dialect">org.hibernate.dialect.MySQL8Dialect</property>
+							<property name="hibernate.hbm2ddl.auto">update</property>
+							<property name="hibernate.show_sql">true</property>
+							<property name="hibernate.format_sql">true</property>
+						</session-factory>
+					</hibernate-configuration>
+					
+		ii. Configuration in Java code
+			1. Create configuration object.
+			2. Call set property method using configuration object and set properties
+				Configuration cfg = new Configuration();
+				cfg.setProperty("hibernate.connection.driver_class", "com.mysql.cj.jdbc.Driver");
+				cfg.setProperty("hibernate.connection.url", "jdbc:mysql://localhost:3306/Hibernate");
+				cfg.setProperty("hibernate.connection.username", "root");
+				cfg.setProperty("hibernate.connection.password", "root");
+				cfg.setProperty("hibernate.dialect", "org.hibernate.dialect.MySQL8Dialect");
+				cfg.setProperty("hibernate.hbm2ddl.auto", "update");
+			3. Define entities
+				cfg.addAnnotatedClass(User.class);
+			4. Create service registry
+				StandardServiceRegistry serviceRegistry = new StandardServiceRegistryBuilder().applySettings(cfg.getProperties()).build();
+			5. Build session-factory
+				SessionFactory factory = cfg.buildSessionFactory(serviceRegistry);
+
+	-> First Hibernate Program using Annotations:
+	
+		1. Create an Entity class and use @Entity above class
+		2. Create fields and getter setters for entity class 
+		3. Create a field with @Id annotation to make a primary key in SQL table.
+		4. Create a class to save data from entity to DB table.
+			i. Create configration object.
+			ii. Invoke configure method.
+			iii. Build SessionFactory.
+			iv. Open a session.
+			v. Invoke save method and pass ent object as argument.
+			vi. Create a transaction object.
+			vii. Invoke commit method.
+			viii. close Session & SessionFactory.
+			
+	-> Basics Commonly used Hibernate Annotations in Hibernate
+	
+		1. @Entity - marks a class as an Entity
+		2. @Table - use to change table details
+		3. @Id - marks a column as primary key
+		4. @GeneratedValue - Generates value for id as auto increament
+		5. @Column - use to change column details
+		6. @Transient - the perticulaer field will not be treated as column for DB
+		7. @Temporal - use to format date
+		8. @Lob - fieled will be treated as large object
+		
+	-> Saving Image
+	
+		1. Create a field in Entity class with @Lob and its data type will be byte[]
+		2. Create a file input stream object and pass the path of image in costructor
+		3. Create a byte[] variable with size of fis.available
+		4. Invoke the read method by file input stream object and pass the byte[] variable
+		5. and then set the byte[] variable in entity
+		
+	-> Fetching Object | get() method | load() method
+		There are Two methods provided for fetching objects in Hibernate. one is get() another is load(). Both taks 2 arguments first is entity class name and second is the primary key element.
+	
+		- Fetch using Get()
+			1. If object with same Id not found then it will retuen null.
+			2. Whenever the get method invokes, immediately select query runs.
+			3. Once we ask for an object it will be stored in cache/Session memory, it'll not hit the DB everytime for same object.
+		
+		
+		- Fetch using Load()
+			1. If object with same Id not found then it will throw an ObjectNotFoundException.
+			2. When we call get() method it will return a proxy object. When we try to use or access the column then it will hit the DB.
+			3. Once we ask for an object it will be stored in cache/Session memory, it'll not hit the DB everytime for same object.
+			
+	-> Fetch Technique (Recommendation : learn after Mappings)
+		
+		1. Eager Loading
+			- Use (fetch = FetchType.EAGER) as an argument in any mapping annotation.
+			- When we try to fetch object in eager loading the associated object will be fetchetd at same time.
+			- It'll run single query with join.
+		
+		- Lazy Loading
+			- hibernate bydefault works on lazy loading.
+			- Use (fetch = FetchType.LAZY) as an argument in any mapping annotation.
+			- When we try to fetch object then the only main object(Which id we have passed) will be fetched.
+			- When we use get() or size() method then only it will be fetched from DB.
+			- It'll first run simple select query and when we use then it'll run the join query to fetch associated object too;
+			
+	-> Mapping
+		- There can be data about data which is also known as metadata. To establish a relationship between them we can use mappings in Hibernate.
+		- It is similar to Joins in SQL.
+		- Each mapping can be work in unidirectional and bidirectional.
+	
+			1. @OneToOne
+				- Example : one person can have one address.
+				- There will be two entities, in our case one is Person and another is Addresses.
+				- There will be two table created on for each entit class.
+				- In OneToOne mapping we are mapping one object with other single thats why a single class type variable will be used.
+				
+			2. @OneToMany
+				- Example : A man can have many mobile numbers.
+				- There will be two entities, in our case one is Man and another is PhoneNo.
+				- There will be three table created two for entities and an extra table (man_phoneno) which contains the primary key and foreign key to sav the mapping between data.
+					+---------+-----------------+
+					| Man_mId | phoneNo_phoneNo |
+					+---------+-----------------+
+					|    1001 |               1 |
+					|    1001 |               2 |
+					|    1001 |               3 |
+					+---------+-----------------+
+				- In OneToMany mapping we can have multiple object associated with one object thats why we will use list to store the multiple meta data.
+				
+			3. @ManyToOne
+				- Example : Many student can be there in one department.
+				- There will be two entities, in our case one is Student and another is Department.
+				- In this mapping only two tables will create and the colum which has mapping will contain an extra column for foreign key.
+					+-----+-------------+------------+
+					| sId | sName       | sDpt_dptId |
+					+-----+-------------+------------+
+					|   1 | Abu Huraira |       1001 |
+					|   2 | Abu Talha   |       1001 |
+					|   3 | Abuzar      |       1001 |
+					+-----+-------------+------------+
+			
+			4. @ManyToMany
+				- Example : Many trains will stop at Many stations.
+				- There will be two entities, in our case one is Trains and another is Stops.
+				- In this mapping there will be 4 tables 2 for our two entities and other two will contains the many mappings.
+				- In our case third table will contain all Which trains will stop at each stations.
+					+-----------+--------------+
+					| Train_tId | stations_sId |
+					+-----------+--------------+
+					|      1001 |            1 |
+					|      1001 |            2 |
+					|      1001 |            3 |
+					|      1001 |            4 |
+					|      1001 |            5 |
+					|      1001 |            6 |
+					|      1002 |            1 |
+					|      1002 |            2 |
+					|      1002 |            3 |
+					|      1002 |            4 |
+					|      1002 |            5 |
+					|      1002 |            9 |
+					|      1002 |           10 |
+					|      1002 |           11 |
+					|      1003 |            1 |
+				- Fourth table will contain which which station are followed by each train.
+					+-------------+------------+
+					| Station_sId | trains_tId |
+					+-------------+------------+
+					|           1 |       1001 |
+					|           1 |       1002 |
+					|           1 |       1003 |
+					|           1 |       1004 |
+					|           1 |       1005 |
+					|           2 |       1001 |
+					|           2 |       1002 |
+					|           2 |       1003 |
+					|           2 |       1004 |
+					|           2 |       1005 |
+					|           3 |       1001 |
+					|           3 |       1002 |
+					
+		- Types of Mapping
+		
+			i. Unidirectional
+				- Only one entity will contain a field with another entity type with @OneToOne annotation.
+				- Data accessebility of mapped entity will be one sided.
+				- In which entity we have created mapping variable, only that entity table will create an extra column for foreign key.
+			
+			ii. Bidirectional
+				- Both entities will contain fields with each others type of data type.
+				- Data accessebility of mapped entity will be both sided.
+				- Both entity will create an extra column for foreign key.
+				
+		- MappedBy
+			- Use (mappedBy = "the name of owner fieled in other entity") as an argument in any mapping annotation.
+			- MappedBy gives an akcnowledgement to JPA that the other field is the owner of  the foreign key.
+			- When we use mappedBy then that entity does not create any extra column for the FK. Only the inverse/other entity creates a column for FK.
+			- If there were two FK in a join then we have write multiple queries for any update or some time it becomes an endless loops of updates.
+		
+			Relationship	Allowed to use mappedBy?			Notes
+			@OneToMany				✔ Yes					On the inverse side
+			@OneToOne				✔ Yes					On the inverse side
+			@ManyToMany				✔ Yes					On inverse side to indicate owning side
+			@ManyToOne				❌ No					Always the owning side
+				
+		- CasCading
+			- Use (cascade = CascadeType.ALL) as an argument in any mapping annotation. Instead of .ALL we have some other options which are thestates of an Hibernate Object.
+			- On a mapping if i have use cascade then the operation performed on main entity will be performed on the associated entity too.
+			- Some times two entities are based on each others, Means when the one object is saved then it is mendatory to save the other entity object to be saved before commit otherwise it will an exception.
+			- In that case cascading plays an important role.
+			
+	-> Hibernate Objects States | Persistent Life Cycle
+		- When we use hibernate to save data in to DB then it provides many persistance method like save(), get(), load() and etc.
+		- In java we create entity class and its object saves into DB in form of tables an column. This is mapped and manuplated by hibernate internally.
+		- During this our object goes through diffrent stages:
+			
+			1. Transient state
+				- When ever we create an object of an entity and initializes its fields whether using setters or constructor then it goes in Transient state.
+							
+			2. Persistent state
+				- when an object is associated with session and DB as well then it is in Persistent state.
+				- Whenever we use session.save() then data is saved in form of table then the object is in Persistent state.
+				- In other words we can say that whenever we apply any persistance logic on an object with hibernate then it goes in Persistent state.
+			
+			3. Detached state
+				- When session is closed or cleared then the object enters in Detached state.
+				- Simply we can understand, When data is not stored in session any more then object is in Detached state
+				
+			4. Removed state
+				- When delete data from DB then it will be deleted affter commit but still data is present in session object at this time the object is in removed state.
+				 
+						   ----------------------------------------------			
+						   |			Object present in				|
+			-------------------------------------------------------------
+			|   State      |   Fields   |   Session		|      DB		|
+			-------------------------------------------------------------
+			| Transient    |     ✔     |      ❌     	|       ❌		|
+			-------------------------------------------------------------
+			| Persistent   |     ✔     |      ✔      	|       ✔		|
+			-------------------------------------------------------------
+			| Detached     |      -     |      ❌      	|       ✔		|
+			-------------------------------------------------------------
+			| Removed      |     ✔     |      ✔      	|       ❌		|
+			-------------------------------------------------------------
+
+HQL:
+	- HQL stands for Hibernate Query Language.
+	- With the help of hibernate we can retrive only simple data by providing id. HQL will provide flexibility to execute complex queries.
+	- HQL vs SQL
+		--------------------------------------------------------------------------------
+		HQL                                  | SQL
+		-----------------------------------  | -----------------------------------------
+		Hibernate Query Language             | Structured Query Language
+		Easy to learn for programmer         | Easy to learn for DBA
+		DB independent                       | DB dependent
+		from Student  - Student is Entity    | select * from Student - Student is Table
+		where id      - id is Field          | where id      - id is Column
+		--------------------------------------------------------------------------------
+	- HQL queries are case sensitive somewhere, It is case sensitive for entity name but if you not match the case of fields it can work fine.
+	
+	-> Queries in HQL
+		
+		1. Insert
+			- There are two ways of insertion of data in HQL one is using createQuery() and another is using createNativeQuery() both methods are from session.
+			- createQuery() support only SELECT-INSERT, Means whe we are taking data from one entity and setting into another then we should use it.
+				Example : session.createQuery(
+							"INSERT INTO StudentBackup (id, name, age) " +
+							"SELECT s.id, s.name, s.age FROM Student s"
+						).executeUpdate();
+			- createNativeQuery() is more like a comibination of SQL query and the way of insertion of data using preparedStatement in JDBC.
+				Example : Similer to SQL
+							session.createNativeQuery("insert into Machine(mId, mName, mMadeIn, mUse) values (___, ___, ___, ___).executeUpdate();
+						 
+						 Similer to data insertion in JDBC using preparedStatement
+							session.createNativeQuery("insert into Machine(mId, mName, mMadeIn, mUse) values (:v1, :v2, :v3, :v4)")
+							.setParameter("v1", ___)
+							.setParameter("v2", ___)
+							.setParameter("v3", ___)
+							.setParameter("v4", ___)
+							.executeUpdate();
+							
+		2. Read
+			- There are four methods in Query to read data from Entity in HQL
+				
+				1. uniqueResult()
+					- It is used to find a single unique result.
+					- If no result found then it will return null.
+					- Example : Query query = session.createQuery("from Machine");
+								Machine m1 = (Machine) query.uniqueResult();
+								System.out.println(m1.getmId() + " " + m1.getmName() + " " + m1.getmMadeIn() + " " + m1.getmUse());
+					
+				2. list()
+					- It is used to get multiple results.
+					- It will return a list of object arrays.
+					- We can make it list of our entit by changing generic type in variable.
+					- Example : Query query = session.createQuery("from Machine");
+								List list = query.list();
+								for(Object m : list) {
+									System.out.println(m.toString());
+								}
+				
+				3. getResultList()
+					- It is also used to get multiple results.
+					- It will return a list of element<E>.
+					- We can make it list of our entit by changing generic type in variable.
+					- Example : Query query = session.createQuery("from Machine");
+								List<Machine> resultList = query.getResultList();
+								for(Machine m : resultList) {
+									System.out.println(m);
+								}
+							
+		3. Update
+			- Updating a data can be also done ysing createQuery()
+			- Example :
+					session.createQuery("update Machine set muse = 'Computing' where mId = 103").executeUpdate();
+					
+					session.createQuery("update Machine set mUse = :use where mId = :id")
+					.setParameter("use", "Manage temprature")
+					.setParameter("id", 105)
+					.executeUpdate();
+					
+		4. Delete
+			- We can delete an object using createQuery()
+			- If the element found it'll delete it otherwise it is not going to throw any disscussion.
+			- Example : session.createQuery("delete from Machine where mid = 122").executeUpdate();
+
+						session.createQuery("delete from Machine where mid = :id")
+						.setParameter("id", 121)
+						.executeUpdate();
+	
+	-> Paginantion / Batch fetching
+		- paginantion or Barch fatching is a technique in which we can fetch a batch or particuler group of data. If there is a lot of data in db then the fetching all data at once will make our program heavy and memory consuming.
+		- With the help of this technique we can limit out the numbers of data fatching at a timee.
+		- There are two methods in Query which plays an important role and because of these methods we dont have to write hard core logic for paginantion.
+			i. query.setFirstResult();		//	pass the number of index where you want to start fatching as an argument
+			ii. query.setMaxResults(10);	//	pass the number of index you have to fetch after starting index as argument
+			
+	-> Caching in Hibernate
+		- Caching is technique which stores data and information to enhance the performance of the application.
+		- for example there is an object required at multiple places in application from DB then without cache each time application will hit the Db and bring the data.
+		- When we use cache once we hit the DB then the data will be stored in cache and whenever we need that data it'll be taken from cache and no DB interaction will takeplace.
+		- In hibernate there are 2 cache
+			
+			i. 1st level cache - Session Object - By default provided
+				- It is enabled by default in hibernate
+				- It can store fetched objects of entity from DB to prevent several hit on DB for same object
+				- Session has a method name contains which takes a entity object as argument and return boolean wheather object is present in session or not.
+			
+			ii. 2nd level cache - Session factory - Manully enable
+				- We have to enable the 2nd level cache manually.
+					step 1 : add dependency Ehcache (Any latest and stable version)
+					step 2 : add dependency Hibernate Ehcache (Version must be same as hibernate version)
+					step 3 : set properties in hibernate configration xml file
+								<property name="cache.use_second_level_cache">true</property>
+								<property name="cache.region.factory_class">org.hibernate.cache.ehcache.internal.EhcacheRegionFactory</property>
+					step 4 : use annotations at entity
+								@Cacheable											- Enables 2nd level cache for perticular	entity
+								@Cache(usage = CacheConcurrencyStrategy.READ_ONLY)	- Sets the strategy for operations
+								
+	-> Hibernate mapping using Java
+		step 1 : Craete normal project and add an extra xml file. (entity name.hbm.xml : file name recommended)
+		step 2 : Got to "https://hibernate.org/dtd/".
+		step 3 : Download "hibernate-mapping-3.0.dtd"
+		step 4 : Copy - <!DOCTYPE hibernate-mapping PUBLIC 
+						"-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+						"http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+		step 5 : Paste in new xml file.
+		step 6 : Use <hibernate-mapping> as most parent tag.
+		step 7 : Create <class name="___"> in <hibernate-mapping>.
+		step 8 : Use <id name="___"/> to mark a field as primary key for table.
+		step 9 : Use <property name="___"/> to mark fields as column.
+		
+	-> Criteria API
+		- Even when using Hibernate, developers still need to write queries for complex data fetching. To avoid writing these queries manually, Hibernate provides the Criteria API, which helps developers fetch complex data using a simple, object-based approach instead of writing SQL or HQL.
+		- There is a function createCriteria() provided by the session, which provides object of criteria.
+		- We can fetch objects simply like .list() and etc. and also we apply many restrictions as we can do in SQL.
+		- While fetching list we can invoke criteria.add(___) and we can call the many static methods present in Restrictions class to apply restrictions without writing query.
